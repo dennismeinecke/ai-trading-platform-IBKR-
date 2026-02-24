@@ -1,0 +1,120 @@
+version: '3.8'
+
+services:
+  # Backend - Node.js Express Server with IBKR Integration
+  backend:
+    build: ./backend
+    container_name: ibkr-trading-backend
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - IBKR_HOST=host.docker.internal
+      - IBKR_PORT=${IBKR_PORT:-7497}
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped
+    networks:
+      - trading-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Frontend - S&P 500 E-mini Trading System
+  sp500-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: sp500-mini-ibkr-trading-solution.jsx
+    container_name: sp500-trader
+    ports:
+      - "3004:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # Frontend - Nasdaq-100 E-mini Trading System
+  nasdaq-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: nasdaq-futures-trading-system.jsx
+    container_name: nasdaq-trader
+    ports:
+      - "3006:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # Frontend - Russell 2000 E-mini Trading System
+  russell-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: russell2000-ibkr-trading-solution.jsx
+    container_name: russell-trader
+    ports:
+      - "3002:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # Frontend - Nikkei 225 USD Futures Trading System
+  nikkei-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: nikkei225-ibkr-trading-solution.jsx
+    container_name: nikkei-trader
+    ports:
+      - "3003:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # Frontend - Ethereum Futures Trading System
+  eth-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: eth-ibkr-trading-solution.jsx
+    container_name: eth-trader
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+  # Frontend - Oracle Stock Sell-Only System
+  oracle-trader:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        APP_FILE: oracle-stock-sell-system.jsx
+    container_name: oracle-trader
+    ports:
+      - "3005:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - trading-network
+
+networks:
+  trading-network:
+    driver: bridge
